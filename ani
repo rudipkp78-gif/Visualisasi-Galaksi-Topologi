@@ -1,0 +1,43 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+
+# Parameter Sistem CERT 3D
+N_PARTICLES = 2000
+ITERATIONS = 100
+FPS_LOCAL = 0.05 # Frame Rate update
+
+# Inisialisasi Koordinat Medan S (0-1)
+# Dimulai dari distribusi acak dalam Hard Drive Semesta
+pos = np.random.normal(0, 1, (N_PARTICLES, 3))
+vel = np.zeros((N_PARTICLES, 3))
+
+def apply_recursive_gravity(pos):
+    """Simulasi Zipping: Titik data menarik satu sama lain 
+    untuk membentuk struktur materi"""
+    # Menggunakan logika penyederhanaan gravitasi topologi
+    diff = pos[:, np.newaxis, :] - pos[np.newaxis, :, :]
+    dist_sq = np.sum(diff**2, axis=-1) + 0.1 # Softening factor
+    dist_inv3 = (dist_sq**(-1.5))
+    
+    # Percepatan berdasarkan kepadatan informasi (Zipping)
+    acc = np.einsum('ijk,ij->ik', diff, dist_inv3)
+    return -acc * 0.01
+
+# Proses Rekursi R
+for _ in range(ITERATIONS):
+    acc = apply_recursive_gravity(pos)
+    vel += acc
+    pos += vel * FPS_LOCAL
+
+# Visualisasi Proyeksi 3D
+fig = plt.subplots(figsize=(10, 8))
+ax = fig.add_subplot(111, projection='3d')
+
+# Render titik sebagai 'Cahaya' (Foton)
+ax.scatter(pos[:,0], pos[:,1], pos[:,2], c=np.linalg.norm(vel, axis=1), 
+           cmap='magma', s=1, alpha=0.6)
+
+ax.set_title("Visualisasi 3D CERT: Kondensasi Medan S ke Materi")
+ax.set_axis_off() # Menghilangkan grid agar fokus pada proyeksi
+plt.show()
